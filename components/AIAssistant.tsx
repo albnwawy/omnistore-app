@@ -24,10 +24,8 @@ const AIAssistant: React.FC<AIAssistantProps> = ({ lang, onSelectProduct }) => {
   }, [messages, loading]);
 
   const handleSend = async () => {
-    // The Gemini SDK requires the key to be accessed via process.env.API_KEY
     if (!query.trim() || loading) return;
 
-    // Check for API key availability directly from process.env
     if (!process.env.API_KEY) {
       setMessages(prev => [...prev, { 
         role: 'ai', 
@@ -42,7 +40,6 @@ const AIAssistant: React.FC<AIAssistantProps> = ({ lang, onSelectProduct }) => {
     setLoading(true);
 
     try {
-      // Fix: Use process.env.API_KEY directly in initialization per GenAI SDK guidelines
       const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
       const productContext = PRODUCTS.map(p => 
         `ID: ${p.id}, Name: ${p.name.en}, Category: ${p.category}, Price: ${p.price} IQD`
@@ -85,11 +82,11 @@ const AIAssistant: React.FC<AIAssistantProps> = ({ lang, onSelectProduct }) => {
   };
 
   return (
-    <div className={`fixed bottom-6 ${lang === 'ar' ? 'left-6' : 'right-6'} z-[150] flex flex-col items-end`}>
+    <div className={`fixed bottom-4 md:bottom-6 ${lang === 'ar' ? 'left-4 md:left-6' : 'right-4 md:right-6'} z-[150] flex flex-col items-end`}>
       {isOpen && (
-        <div className="mb-4 w-80 md:w-96 h-[500px] bg-slate-900/95 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-300">
+        <div className="mb-4 w-[calc(100vw-2rem)] sm:w-80 md:w-96 h-[450px] md:h-[500px] bg-slate-900/95 backdrop-blur-2xl border border-white/10 rounded-[2rem] shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-300">
           <div className="p-4 bg-indigo-600 flex justify-between items-center">
-            <h3 className="text-white font-bold flex items-center gap-2">
+            <h3 className="text-white font-bold flex items-center gap-2 text-sm md:text-base">
               <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
               {t.aiAssistant}
             </h3>
@@ -99,20 +96,20 @@ const AIAssistant: React.FC<AIAssistantProps> = ({ lang, onSelectProduct }) => {
           </div>
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar bg-slate-900/50">
-            <div className="bg-indigo-600/20 p-3 rounded-2xl rounded-tl-none text-slate-200 text-sm max-w-[85%]">
+            <div className="bg-indigo-600/20 p-3 rounded-2xl rounded-tl-none text-slate-200 text-xs md:text-sm max-w-[85%]">
               {t.aiGreeting}
             </div>
             
             {messages.map((m, i) => (
               <div key={i} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
-                <div className={`p-3 rounded-2xl text-sm max-w-[85%] ${m.role === 'user' ? 'bg-indigo-600 text-white rounded-tr-none' : 'bg-white/5 text-slate-200 border border-white/10 rounded-tl-none'}`}>
+                <div className={`p-3 rounded-2xl text-xs md:text-sm max-w-[85%] ${m.role === 'user' ? 'bg-indigo-600 text-white rounded-tr-none' : 'bg-white/5 text-slate-200 border border-white/10 rounded-tl-none'}`}>
                   {m.text}
                 </div>
                 {m.products && (
                   <div className="mt-2 grid grid-cols-2 gap-2 w-full">
                     {m.products.map(p => (
-                      <div key={p.id} onClick={() => onSelectProduct(p)} className="p-2 bg-white/10 rounded-xl cursor-pointer hover:bg-white/20 transition-all border border-white/5">
-                        <img src={p.imageUrl} className="w-full h-20 object-cover rounded-lg mb-1" alt="" />
+                      <div key={p.id} onClick={() => { onSelectProduct(p); setIsOpen(false); }} className="p-2 bg-white/10 rounded-xl cursor-pointer hover:bg-white/20 transition-all border border-white/5">
+                        <img src={p.imageUrl} className="w-full h-16 md:h-20 object-cover rounded-lg mb-1" alt="" />
                         <p className="text-[10px] font-bold text-white truncate">{p.name[lang]}</p>
                       </div>
                     ))}
@@ -134,9 +131,9 @@ const AIAssistant: React.FC<AIAssistantProps> = ({ lang, onSelectProduct }) => {
             {loading && (
               <div className="flex justify-start">
                 <div className="bg-white/5 p-3 rounded-2xl rounded-tl-none flex gap-1">
-                  <div className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce"></div>
-                  <div className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce delay-75"></div>
-                  <div className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce delay-150"></div>
+                  <div className="w-1 h-1 bg-indigo-500 rounded-full animate-bounce"></div>
+                  <div className="w-1 h-1 bg-indigo-500 rounded-full animate-bounce delay-75"></div>
+                  <div className="w-1 h-1 bg-indigo-500 rounded-full animate-bounce delay-150"></div>
                 </div>
               </div>
             )}
@@ -150,7 +147,7 @@ const AIAssistant: React.FC<AIAssistantProps> = ({ lang, onSelectProduct }) => {
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && handleSend()}
                 placeholder={t.askAI}
-                className="flex-1 bg-slate-800 border border-white/10 rounded-xl px-4 py-2 text-white text-sm outline-none focus:ring-1 focus:ring-indigo-500"
+                className="flex-1 bg-slate-800 border border-white/10 rounded-xl px-4 py-2 text-white text-xs md:text-sm outline-none focus:ring-1 focus:ring-indigo-500"
               />
               <button 
                 onClick={handleSend}
@@ -166,12 +163,12 @@ const AIAssistant: React.FC<AIAssistantProps> = ({ lang, onSelectProduct }) => {
 
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="w-14 h-14 bg-indigo-600 text-white rounded-full flex items-center justify-center shadow-2xl shadow-indigo-600/40 hover:scale-110 transition-all active:scale-95"
+        className="w-12 h-12 md:w-14 md:h-14 bg-indigo-600 text-white rounded-full flex items-center justify-center shadow-2xl shadow-indigo-600/40 hover:scale-110 transition-all active:scale-95"
       >
         {isOpen ? (
-          <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"/></svg>
+          <svg className="w-6 h-6 md:w-7 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"/></svg>
         ) : (
-          <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+          <svg className="w-6 h-6 md:w-7 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
         )}
       </button>
     </div>

@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Product, Language } from '../types';
 import { TRANSLATIONS } from '../constants';
@@ -25,13 +24,16 @@ const ProductCard: React.FC<ProductCardProps> = ({
     onToggleWishlist(product.id);
   };
 
+  const productName = product?.name?.[lang] || product?.name?.['en'] || '...';
+  const productDesc = product?.description?.[lang] || product?.description?.['en'] || '';
+
   return (
     <div 
       onClick={() => onQuickView(product)}
       className="group relative bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-2xl overflow-hidden hover:border-indigo-500/50 transition-all hover:translate-y-[-4px] cursor-pointer"
     >
       <div className="aspect-square overflow-hidden relative">
-        <img src={product.imageUrl} alt={product.name[lang]} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+        <img src={product.imageUrl} alt={productName} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
         
         <button 
           onClick={handleWishlist}
@@ -46,8 +48,8 @@ const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       <div className="p-5">
-        <h4 className="font-bold text-lg mb-1 truncate text-white">{product.name[lang]}</h4>
-        <p className="text-slate-400 text-xs mb-4 line-clamp-1">{product.description[lang]}</p>
+        <h4 className="font-bold text-lg mb-1 truncate text-white">{productName}</h4>
+        <p className="text-slate-400 text-xs mb-4 line-clamp-1">{productDesc}</p>
         <div className="flex items-center justify-between">
           <div className="flex flex-col">
             {product.flashSalePrice ? (

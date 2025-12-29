@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { CartItem, UserProfile, Language } from '../types';
 import { TRANSLATIONS } from '../constants';
 import { createOrder } from '../services/firebase';
+import { processPayment } from '../services/paymentService';
 
 interface CartModalProps {
   cart: CartItem[];
@@ -47,6 +48,14 @@ const CartModal: React.FC<CartModalProps> = ({
       setIsProcessing(true);
       setError('');
 
+      // STEP 1: Process Payment through Mock Gateway (ZainCash/QiCard)
+      const paymentResponse = await processPayment(total, `order-${Date.now()}`);
+
+      if (!paymentResponse.success) {
+        throw new Error(lang === 'en' ? 'Payment Gateway Error' : 'فشل في بوابة الدفع');
+      }
+
+      // STEP 2: Create Order Record in Database
       const orderData = {
         userId: user.uid,
         customerName: user.name,
@@ -58,17 +67,21 @@ const CartModal: React.FC<CartModalProps> = ({
           district: user.district,
           subDistrict: user.subDistrict || '',
           phone: user.phone,
-          details: '' // Optional extra details
+          details: `TXN_ID: ${paymentResponse.transactionId}` // Storing the mock transaction ID
         }
       };
 
       await createOrder(orderData);
       
       onCheckoutSuccess();
-      alert(lang === 'en' ? 'Order placed successfully! We will contact you soon.' : 'تم تقديم الطلب بنجاح! سنتصل بك قريباً.');
+      const successMessage = lang === 'en' 
+        ? `Order placed & Payment verified! TXN: ${paymentResponse.transactionId}. We will contact you soon.`
+        : `تم تأكيد الدفع وتقديم الطلب! رقم العملية: ${paymentResponse.transactionId}. سنتصل بك قريباً.`;
+      
+      alert(successMessage);
       onClose();
     } catch (err: any) {
-      setError(lang === 'en' ? 'Checkout failed. Please try again.' : 'فشل إتمام الطلب. يرجى المحاولة مرة أخرى.');
+      setError(lang === 'en' ? 'Transaction failed. Please try again.' : 'فشلت العملية. يرجى المحاولة مرة أخرى.');
     } finally {
       setIsProcessing(false);
     }
@@ -102,11 +115,13 @@ const CartModal: React.FC<CartModalProps> = ({
                     <button 
                       className="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" 
                       onClick={() => onUpdateQuantity(item.id, -1)}
+                      disabled={isProcessing}
                     >-</button>
                     <span className="text-xs font-bold dark:text-white w-4 text-center">{item.quantity}</span>
                     <button 
                       className="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" 
                       onClick={() => onUpdateQuantity(item.id, 1)}
+                      disabled={isProcessing}
                     >+</button>
                   </div>
                 </div>
@@ -127,7 +142,10 @@ const CartModal: React.FC<CartModalProps> = ({
             className="w-full py-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold transition-all shadow-xl shadow-indigo-600/20 disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {isProcessing ? (
-              <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              <div className="flex items-center gap-2 animate-pulse">
+                <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                <span>{lang === 'en' ? 'Processing Safe Payment...' : 'جاري معالجة الدفع الآمن...'}</span>
+              </div>
             ) : (
               <>
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>

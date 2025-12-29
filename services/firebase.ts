@@ -21,9 +21,10 @@ import {
   orderBy, 
   where,
   addDoc, 
+  deleteDoc,
   serverTimestamp 
 } from 'firebase/firestore';
-import { UserProfile, Order, OrderStatus } from '../types';
+import { UserProfile, Order, OrderStatus, Product } from '../types';
 
 const firebaseConfig = {
   apiKey: "AIzaSyDkYPoZQL1WWDvbXxV8TlyUD0PJQUB19J0",
@@ -124,6 +125,17 @@ export const updateUserProfile = async (uid: string, data: Partial<UserProfile>)
   await updateDoc(doc(db, 'users', uid), data);
 };
 
+// --- Product Management ---
+export const addProduct = async (product: Omit<Product, 'id'>): Promise<string> => {
+  const docRef = await addDoc(collection(db, 'products'), product);
+  return docRef.id;
+};
+
+export const deleteProduct = async (productId: string) => {
+  await deleteDoc(doc(db, 'products', productId));
+};
+
+// --- Order Management ---
 export const createOrder = async (order: Omit<Order, 'id' | 'createdAt'>): Promise<string> => {
   const docRef = await addDoc(collection(db, 'orders'), {
     ...order,
@@ -150,4 +162,15 @@ export const getUserOrders = async (userId: string): Promise<Order[]> => {
 
 export const updateOrderStatus = async (orderId: string, status: OrderStatus) => {
   await updateDoc(doc(db, 'orders', orderId), { status });
+};
+
+export const deleteOrder = async (orderId: string) => {
+  await deleteDoc(doc(db, 'orders', orderId));
+};
+
+export const cancelOrder = async (orderId: string, reason: string) => {
+  await updateDoc(doc(db, 'orders', orderId), { 
+    status: 'cancelled',
+    cancellationReason: reason
+  });
 };

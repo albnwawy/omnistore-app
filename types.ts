@@ -1,4 +1,5 @@
 
+
 export type Language = 'en' | 'ar';
 
 export interface LocalizedString {
@@ -51,7 +52,6 @@ export interface Product {
   imageUrl: string;
   isFlashSale?: boolean;
   flashSalePrice?: number;
-  // Advanced fields
   brand?: string;
   rating?: number;
   colors?: string[];
@@ -61,11 +61,10 @@ export interface Product {
   specs?: { [key: string]: string };
 }
 
-export interface CartItem extends Product {
-  quantity: number;
-}
-
-export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+/**
+ * Added 'processing' to the OrderStatus type to align with its usage in AdminDashboard.tsx.
+ */
+export type OrderStatus = 'pending' | 'approved' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
 
 export interface Order {
   id: string;
@@ -74,6 +73,7 @@ export interface Order {
   items: CartItem[];
   totalAmount: number;
   status: OrderStatus;
+  cancellationReason?: string;
   shippingAddress: {
     governorate: string;
     district: string;
@@ -82,6 +82,10 @@ export interface Order {
     details?: string;
   };
   createdAt: any;
+}
+
+export interface CartItem extends Product {
+  quantity: number;
 }
 
 export interface ProductFilters {
