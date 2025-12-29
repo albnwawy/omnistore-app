@@ -193,7 +193,9 @@ const App: React.FC = () => {
               <img src="https://picsum.photos/seed/winter/1200/500" className="w-full h-full object-cover opacity-80 dark:opacity-60 transition-transform group-hover:scale-105" alt="" />
               <div className="absolute inset-0 bg-gradient-to-t from-white/90 dark:from-slate-950/80 to-transparent flex flex-col justify-end p-8 md:p-16">
                 <span className="text-indigo-600 dark:text-indigo-400 font-bold tracking-widest uppercase text-sm mb-4 animate-bounce">{t.winterCollection}</span>
-                <h2 className="text-4xl md:text-7xl font-black text-slate-900 dark:text-white max-w-2xl leading-tight mb-8">{lang === 'en' ? 'Elegance Meets Comfort' : 'الأناقة تلتقي بالراحة'}</h2>
+                <h2 className="text-4xl md:text-7xl font-black text-slate-900 dark:text-white max-w-2xl leading-tight mb-8">
+                  {lang === 'en' ? 'Welcome to OmniStore Iraq' : 'مرحباً بكم في OmniStore العراق'}
+                </h2>
                 <button className="w-fit px-8 py-4 bg-indigo-600 dark:bg-white text-white dark:text-slate-950 rounded-full font-bold hover:bg-indigo-700 dark:hover:bg-indigo-500 dark:hover:text-white transition-all transform hover:scale-105 shadow-xl shadow-indigo-600/20">{t.shopNow}</button>
               </div>
             </div>
