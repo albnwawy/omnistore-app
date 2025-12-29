@@ -71,7 +71,7 @@ export const TRANSLATIONS = {
     cart: 'Cart',
     checkout: 'Checkout',
     total: 'Total',
-    login: 'Login with Google',
+    login: 'Login',
     logout: 'Logout',
     profile: 'Profile',
     dashboard: 'Dashboard',
@@ -101,6 +101,12 @@ export const TRANSLATIONS = {
     newArrivals: 'New Arrivals',
     applyFilters: 'Apply Filters',
     reset: 'Reset',
+    aiAssistant: 'AI Shopping Assistant',
+    askAI: 'Ask Omni AI...',
+    aiGreeting: 'Hi! I am your AI assistant. How can I help you find the perfect product today?',
+    hours: 'h',
+    minutes: 'm',
+    seconds: 's'
   },
   ar: {
     storeName: 'أومني ستور',
@@ -143,5 +149,11 @@ export const TRANSLATIONS = {
     newArrivals: 'وصل حديثاً',
     applyFilters: 'تطبيق الفلاتر',
     reset: 'إعادة تعيين',
+    aiAssistant: 'مساعد التسوق الذكي',
+    askAI: 'اسأل Omni AI...',
+    aiGreeting: 'مرحباً! أنا مساعدك الذكي. كيف يمكنني مساعدتك في العثور على المنتج المثالي اليوم؟',
+    hours: 'ساعة',
+    minutes: 'دقيقة',
+    seconds: 'ثانية'
   }
 };
