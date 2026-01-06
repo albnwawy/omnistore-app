@@ -1,30 +1,31 @@
 
-import { initializeApp } from 'firebase/app';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
 import { 
   getAuth, 
+  signInWithEmailAndPassword, 
+  createUserWithEmailAndPassword, 
   GoogleAuthProvider, 
   signInWithPopup, 
-  signOut, 
-  createUserWithEmailAndPassword, 
-  signInWithEmailAndPassword,
-  updateProfile
-} from 'firebase/auth';
+  signOut,
+  onAuthStateChanged
+} from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
 import { 
   getFirestore, 
   doc, 
-  getDoc, 
   setDoc, 
+  getDoc, 
   updateDoc, 
-  collection, 
-  getDocs, 
-  query, 
-  orderBy, 
-  where,
-  addDoc, 
   deleteDoc,
-  serverTimestamp 
-} from 'firebase/firestore';
-import { UserProfile, Order, OrderStatus, Product } from '../types';
+  collection, 
+  query, 
+  where, 
+  getDocs,
+  addDoc,
+  arrayUnion,
+  arrayRemove,
+  serverTimestamp
+} from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+import { UserProfile, Order, Product, BlogPost } from '../types';
 
 const firebaseConfig = {
   apiKey: "AIzaSyDkYPoZQL1WWDvbXxV8TlyUD0PJQUB19J0",
@@ -33,144 +34,133 @@ const firebaseConfig = {
   storageBucket: "my-super-store-30a9d.firebasestorage.app",
   messagingSenderId: "58669545080",
   appId: "1:58669545080:web:665d641698e972232f5f8d",
+  measurementId: "G-S25DZTHGL2"
 };
 
-let app;
-let auth: any;
-let db: any;
+const app = initializeApp(firebaseConfig);
+export const auth = getAuth(app);
+export const db = getFirestore(app);
 
-try {
-  app = initializeApp(firebaseConfig);
-  auth = getAuth(app);
-  db = getFirestore(app);
-} catch (e) {
-  console.error("Firebase initialization failed", e);
-}
-
-const googleProvider = new GoogleAuthProvider();
-
-const MOCK_ADMIN: UserProfile & { isDemo: boolean } = {
-  uid: 'demo-admin-id',
-  name: 'Demo Admin (Iraq)',
-  email: 'demo@omnistore.iq',
-  role: 'admin',
-  phone: '07701234567',
-  governorate: '1', 
-  district: '102', 
-  subDistrict: '1021', 
-  socialLinks: { facebook: 'https://fb.com/demo' },
-  createdAt: new Date(),
-  isDemo: true
+// --- WISHLIST MANAGEMENT ---
+export const toggleWishlistItem = async (uid: string, productId: string, isAdded: boolean) => {
+  const userRef = doc(db, 'users', uid);
+  await updateDoc(userRef, {
+    wishlist: isAdded ? arrayRemove(productId) : arrayUnion(productId)
+  });
 };
 
-export { auth, db };
+// --- AUTH & PROFILE ---
+export const loginWithEmail = async (email: string, password: string): Promise<UserProfile> => {
+  const userCredential = await signInWithEmailAndPassword(auth, email, password);
+  return await getUserData(userCredential.user.uid) as UserProfile;
+};
+
+export const logoutUser = () => signOut(auth);
+
+export const signInWithGoogle = async (): Promise<UserProfile> => {
+  const provider = new GoogleAuthProvider();
+  const result = await signInWithPopup(auth, provider);
+  const user = result.user;
+  const userData = await getUserData(user.uid);
+  if (userData) return userData;
+  const profile: UserProfile = {
+    uid: user.uid,
+    name: user.displayName || 'User',
+    email: user.email || '',
+    role: 'customer',
+    wishlist: [],
+    createdAt: serverTimestamp()
+  };
+  await setDoc(doc(db, 'users', user.uid), profile);
+  return profile;
+};
 
 export const registerWithEmail = async (email: string, password: string, name: string): Promise<UserProfile> => {
-  try {
-    const res = await createUserWithEmailAndPassword(auth, email, password);
-    const user = res.user;
-    await updateProfile(user, { displayName: name });
-    const profile: UserProfile = { uid: user.uid, name, email, role: 'customer', createdAt: serverTimestamp() };
-    await setDoc(doc(db, 'users', user.uid), profile);
-    return profile;
-  } catch (error: any) {
-    return MOCK_ADMIN;
+  const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+  const profile: UserProfile = {
+    uid: userCredential.user.uid,
+    name,
+    email,
+    role: 'customer',
+    wishlist: [],
+    createdAt: serverTimestamp()
+  };
+  await setDoc(doc(db, 'users', userCredential.user.uid), profile);
+  return profile;
+};
+
+export const getUserData = async (uid: string): Promise<UserProfile | null> => {
+  const userDoc = await getDoc(doc(db, 'users', uid));
+  if (userDoc.exists()) {
+    const data = userDoc.data();
+    return { ...data, wishlist: data.wishlist || [] } as UserProfile;
   }
-};
-
-export const loginWithEmail = async (email: string, password: string): Promise<UserProfile> => {
-  try {
-    const res = await signInWithEmailAndPassword(auth, email, password);
-    const userRef = doc(db, 'users', res.user.uid);
-    const snap = await getDoc(userRef);
-    return snap.data() as UserProfile;
-  } catch (error: any) {
-    return MOCK_ADMIN;
-  }
-};
-
-export const signInWithGoogle = async (): Promise<UserProfile & { isDemo?: boolean }> => {
-  try {
-    const result = await signInWithPopup(auth, googleProvider);
-    const user = result.user;
-    const userRef = doc(db, 'users', user.uid);
-    const userSnap = await getDoc(userRef);
-    if (!userSnap.exists()) {
-      const newProfile: UserProfile = { uid: user.uid, name: user.displayName || 'Guest User', email: user.email || '', role: 'customer', createdAt: serverTimestamp() };
-      await setDoc(userRef, newProfile);
-      return newProfile;
-    }
-    return userSnap.data() as UserProfile;
-  } catch (error: any) {
-    return MOCK_ADMIN;
-  }
-};
-
-export const logout = () => signOut(auth);
-
-export const getAllUsers = async (): Promise<UserProfile[]> => {
-  try {
-    const querySnapshot = await getDocs(collection(db, 'users'));
-    return querySnapshot.docs.map(doc => doc.data() as UserProfile);
-  } catch { return [MOCK_ADMIN]; }
-};
-
-export const updateUserRole = async (uid: string, role: 'admin' | 'customer') => {
-  if (uid === 'demo-admin-id') return;
-  await updateDoc(doc(db, 'users', uid), { role });
+  return null;
 };
 
 export const updateUserProfile = async (uid: string, data: Partial<UserProfile>) => {
-  if (uid === 'demo-admin-id') return;
-  await updateDoc(doc(db, 'users', uid), data);
+  const userRef = doc(db, 'users', uid);
+  await updateDoc(userRef, data);
 };
 
-// --- Product Management ---
-export const addProduct = async (product: Omit<Product, 'id'>): Promise<string> => {
-  const docRef = await addDoc(collection(db, 'products'), product);
-  return docRef.id;
+// --- ADMIN & SYSTEM ---
+export const getAllUsers = async (): Promise<UserProfile[]> => {
+  const q = query(collection(db, 'users'));
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => doc.data() as UserProfile);
 };
 
-export const deleteProduct = async (productId: string) => {
-  await deleteDoc(doc(db, 'products', productId));
+export const getAllOrders = async (): Promise<Order[]> => {
+  const q = query(collection(db, 'orders'));
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
 };
 
-// --- Order Management ---
-export const createOrder = async (order: Omit<Order, 'id' | 'createdAt'>): Promise<string> => {
-  const docRef = await addDoc(collection(db, 'orders'), {
-    ...order,
+export const createOrder = async (orderData: any) => {
+  const ordersRef = collection(db, 'orders');
+  const docRef = await addDoc(ordersRef, {
+    ...orderData,
     createdAt: serverTimestamp()
   });
   return docRef.id;
 };
 
-export const getAllOrders = async (): Promise<Order[]> => {
-  try {
-    const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
-    const snap = await getDocs(q);
-    return snap.docs.map(d => ({ id: d.id, ...d.data() } as Order));
-  } catch { return []; }
-};
-
 export const getUserOrders = async (userId: string): Promise<Order[]> => {
-  try {
-    const q = query(collection(db, 'orders'), where('userId', '==', userId), orderBy('createdAt', 'desc'));
-    const snap = await getDocs(q);
-    return snap.docs.map(d => ({ id: d.id, ...d.data() } as Order));
-  } catch { return []; }
-};
-
-export const updateOrderStatus = async (orderId: string, status: OrderStatus) => {
-  await updateDoc(doc(db, 'orders', orderId), { status });
-};
-
-export const deleteOrder = async (orderId: string) => {
-  await deleteDoc(doc(db, 'orders', orderId));
+  const q = query(collection(db, 'orders'), where('userId', '==', userId));
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
 };
 
 export const cancelOrder = async (orderId: string, reason: string) => {
-  await updateDoc(doc(db, 'orders', orderId), { 
+  const orderRef = doc(db, 'orders', orderId);
+  await updateDoc(orderRef, {
     status: 'cancelled',
     cancellationReason: reason
   });
+};
+
+export const addProduct = async (product: Partial<Product>) => {
+  const docRef = await addDoc(collection(db, 'products'), {
+    ...product,
+    createdAt: serverTimestamp()
+  });
+  return docRef.id;
+};
+
+export const getBlogPosts = async (): Promise<BlogPost[]> => {
+  const q = query(collection(db, 'blog'));
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as BlogPost));
+};
+
+export const saveBlogPost = async (post: BlogPost) => {
+  await setDoc(doc(db, 'blog', post.id), post);
+};
+
+export const deleteBlogPost = async (id: string) => {
+  await deleteDoc(doc(db, 'blog', id));
+};
+
+export const getNotifications = () => {
+  return JSON.parse(localStorage.getItem('omni_notifications') || '[]');
 };

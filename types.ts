@@ -1,5 +1,4 @@
 
-
 export type Language = 'en' | 'ar';
 
 export interface LocalizedString {
@@ -7,27 +6,22 @@ export interface LocalizedString {
   ar: string;
 }
 
-export interface IraqiSubDistrict {
+export interface BlogPost {
   id: string;
-  name: LocalizedString;
+  title: LocalizedString;
+  excerpt: LocalizedString;
+  content: LocalizedString;
+  date: string;
+  imageUrl: string;
+  author: string;
+  category: string;
 }
 
-export interface IraqiDistrict {
-  id: string;
-  name: LocalizedString;
-  subDistricts: IraqiSubDistrict[];
-}
-
-export interface IraqiGovernorate {
-  id: string;
-  name: LocalizedString;
-  districts: IraqiDistrict[];
-}
-
-export interface SocialLinks {
-  facebook?: string;
-  instagram?: string;
-  whatsapp?: string;
+export interface DiscountCode {
+  code: string;
+  percentage?: number;
+  fixedAmount?: number;
+  description: LocalizedString;
 }
 
 export interface UserProfile {
@@ -39,7 +33,7 @@ export interface UserProfile {
   governorate?: string;
   district?: string;
   subDistrict?: string;
-  socialLinks?: SocialLinks;
+  wishlist?: string[]; // مصفوفة لمعرفات المنتجات المفضلة
   createdAt: any;
 }
 
@@ -50,6 +44,7 @@ export interface Product {
   price: number;
   category: 'electronics' | 'food' | 'fashion';
   imageUrl: string;
+  gallery?: string[];
   isFlashSale?: boolean;
   flashSalePrice?: number;
   brand?: string;
@@ -57,14 +52,11 @@ export interface Product {
   colors?: string[];
   sizes?: string[];
   isNewArrival?: boolean;
-  material?: string;
   specs?: { [key: string]: string };
 }
 
-/**
- * Added 'processing' to the OrderStatus type to align with its usage in AdminDashboard.tsx.
- */
 export type OrderStatus = 'pending' | 'approved' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+export type PaymentMethod = 'zain_cash' | 'cash' | 'qi_card';
 
 export interface Order {
   id: string;
@@ -72,6 +64,9 @@ export interface Order {
   customerName: string;
   items: CartItem[];
   totalAmount: number;
+  discountApplied?: number;
+  paymentMethod: PaymentMethod;
+  paymentStatus: 'paid' | 'unpaid';
   status: OrderStatus;
   cancellationReason?: string;
   shippingAddress: {

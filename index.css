@@ -6,17 +6,25 @@
 @layer base {
   body {
     @apply bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-500 overflow-x-hidden;
-    font-family: 'Plus Jakarta Sans', 'Noto Kufi Arabic', 'Cairo', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Noto Kufi Arabic', sans-serif;
   }
 }
 
 @layer components {
   .font-arabic {
-    font-family: 'Noto Kufi Arabic', 'Cairo', sans-serif;
+    font-family: 'Noto Kufi Arabic', sans-serif;
   }
   
+  .glass {
+    @apply bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border border-white/20 dark:border-white/5;
+  }
+
+  .premium-shadow {
+    box-shadow: 0 20px 50px -12px rgba(127, 19, 236, 0.15);
+  }
+
   .custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
+    width: 5px;
   }
   
   .custom-scrollbar::-webkit-scrollbar-track {
@@ -24,18 +32,25 @@
   }
   
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    @apply bg-indigo-500/20 rounded-full hover:bg-indigo-500/40 transition-colors;
+    @apply bg-primary/20 rounded-full hover:bg-primary/40 transition-colors;
   }
 
-  .premium-card {
-    @apply glass rounded-[2rem] transition-all duration-500 hover:shadow-2xl hover:shadow-indigo-500/10 hover:-translate-y-1;
+  .btn-primary {
+    @apply px-6 py-3 bg-primary text-white font-bold rounded-2xl shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-95 transition-all;
   }
 }
 
-.animation-delay-2000 {
-  animation-delay: 2s;
+/* Animations */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
 }
 
-.animation-delay-4000 {
-  animation-delay: 4s;
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.mask-radial {
+  mask-image: radial-gradient(circle, black, transparent 80%);
 }

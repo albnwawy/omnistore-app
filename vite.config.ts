@@ -1,27 +1,19 @@
-
 import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   plugins: [
+    react(),
     VitePWA({
       registerType: 'autoUpdate',
-      // The generateSW strategy is used by default as requested.
       manifest: {
         name: 'OmniStore Iraq',
         short_name: 'OmniStore',
         theme_color: '#1e293b',
         icons: [
-          {
-            src: 'https://via.placeholder.com/192x192/4f46e5/ffffff?text=Omni',
-            sizes: '192x192',
-            type: 'image/png'
-          },
-          {
-            src: 'https://via.placeholder.com/512x512/4f46e5/ffffff?text=OmniStore',
-            sizes: '512x512',
-            type: 'image/png'
-          }
+          { src: 'https://via.placeholder.com/192', sizes: '192x192', type: 'image/png' },
+          { src: 'https://via.placeholder.com/512', sizes: '512x512', type: 'image/png' }
         ]
       }
     })
